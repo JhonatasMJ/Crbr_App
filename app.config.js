@@ -26,11 +26,22 @@ function getFirebaseExtra() {
 
 const firebase = getFirebaseExtra();
 
+const oneSignalAppId = process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID;
+
+/**
+ * iOS: "production" usa o APNs de produção (TestFlight/App Store);
+ * "development" usa o sandbox (builds de desenvolvimento).
+ */
+const oneSignalMode =
+  process.env.EAS_BUILD_PROFILE === "production" ? "production" : "development";
+
 if (process.env.EAS_BUILD === "true") {
-  const missing = FIREBASE_ENV_KEYS.filter((key) => !process.env[key]?.trim());
+  const missing = [...FIREBASE_ENV_KEYS, "EXPO_PUBLIC_ONESIGNAL_APP_ID"].filter(
+    (key) => !process.env[key]?.trim(),
+  );
   if (missing.length > 0) {
     throw new Error(
-      `Build EAS sem variáveis Firebase. Configure em https://expo.dev (Environment variables → production): ${missing.join(", ")}`,
+      `Build EAS sem variáveis obrigatórias. Configure em https://expo.dev (Environment variables → production): ${missing.join(", ")}`,
     );
   }
 }
@@ -39,9 +50,15 @@ if (process.env.EAS_BUILD === "true") {
 module.exports = {
   expo: {
     ...appJson.expo,
+    // O plugin do OneSignal precisa ser o primeiro da lista.
+    plugins: [
+      ["onesignal-expo-plugin", { mode: oneSignalMode }],
+      ...appJson.expo.plugins,
+    ],
     extra: {
       ...appJson.expo.extra,
       firebase,
+      oneSignalAppId,
     },
   },
 };

@@ -670,9 +670,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       setLoading(true);
       await clearRememberedLogin();
-      if (auth.currentUser) {
-        await unregisterPushNotificationsAsync(auth.currentUser.uid);
-      }
+      await unregisterPushNotificationsAsync();
       await signOut(auth);
       setUser(null);
       setUserProfile(null);

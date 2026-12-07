@@ -20,6 +20,10 @@ import { SnackBarContextProvider } from "@/context/snackbar.context";
 import { SnackBar } from "@/components/SnackBar";
 import { BottomSheetProvider } from "@/context/bottomShet.context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { initPushNotifications } from "@/shared/services/notifications";
+
+// Antes do AuthProvider, para o login no OneSignal já ter o SDK pronto.
+initPushNotifications();
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
